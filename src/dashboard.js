@@ -201,7 +201,7 @@ function render(report) {
     gifts: ['Subs gifted', data.totalGifts],
     raids: ['Raiding streamers', data.raids.length],
     streaks: ['Longest streak', data.streaks[0]?.count ?? 0],
-    diagnostics: ['Days with logs', diagnostics.successfulDays.length + ' / ' + diagnostics.daysChecked]
+    diagnostics: ['UTC days with logs', diagnostics.successfulDays.length + ' / ' + diagnostics.daysChecked]
   };
   const reportSections = report.sections.filter(id => id !== 'uniqueUsers');
   const summary = element('dl', undefined, 'metrics');
@@ -223,9 +223,9 @@ function render(report) {
         ...diagnostics.noLogDays.map(day => [day, 'No archived logs']),
         ...diagnostics.failedDays.map(item => [item.day, (item.status ? 'HTTP ' + item.status + ' · ' : '') + item.reason])
       ].sort((left, right) => left[0].localeCompare(right[0]));
-      details.append(element('p', diagnostics.successfulDays.length + ' with logs · '
+      details.append(element('p', diagnostics.successfulDays.length + ' UTC days with logs · '
         + diagnostics.noLogDays.length + ' without logs · ' + diagnostics.failedDays.length + ' failed'));
-      details.append(...sectionTable(id, ['Date', 'Archive status'], rows));
+      details.append(...sectionTable(id, ['UTC date', 'Archive status'], rows));
     } else {
       const rows = data[id].map(section.row);
       if (id === 'gifts') {
@@ -269,7 +269,7 @@ async function generate(event) {
     render(report);
     currentReport = report;
     const { diagnostics } = report;
-    status('Report ready. ' + diagnostics.successfulDays.length + ' of ' + diagnostics.daysChecked + ' days had logs.'
+    status('Report ready. ' + diagnostics.successfulDays.length + ' of ' + diagnostics.daysChecked + ' UTC archive days had logs.'
       + (diagnostics.failedDays.length ? ' Some requests failed. Results may be incomplete.' : ''));
   } catch (error) {
     status('Could not generate report. ' + error.message);

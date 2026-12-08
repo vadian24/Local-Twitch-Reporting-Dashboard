@@ -197,7 +197,7 @@ const TwitchReportCore = (() => {
       for (const e of data.streaks) lines.push(`${e.user} | ${e.count}`);
     }
     if (selected.has('diagnostics')) {
-      lines.push('', '# DOWNLOAD DIAGNOSTICS',
+      lines.push('', '# DOWNLOAD DIAGNOSTICS (UTC ARCHIVE DATES)',
         `# Days checked: ${diagnostics.daysChecked}`,
         `# Days with archived logs: ${diagnostics.successfulDays.length}`,
         `# Dates with no archived logs: ${diagnostics.noLogDays.length}`,
@@ -255,7 +255,7 @@ const TwitchReportCore = (() => {
         data.streaks.map(e => [e.user, e.count]));
     }
     if (selected.has('diagnostics')) {
-      section('DOWNLOAD DIAGNOSTICS', ['Metric', 'Value'], [
+      section('DOWNLOAD DIAGNOSTICS (UTC ARCHIVE DATES)', ['Metric', 'Value'], [
         ['Days Checked', diagnostics.daysChecked],
         ['Days With Archived Logs', diagnostics.successfulDays.length],
         ['Dates With No Archived Logs', diagnostics.noLogDays.length],

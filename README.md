@@ -75,7 +75,7 @@ On Linux, run `npm run package`, then open the executable in the platform-specif
 | Watch streaks | Highest observed streak per user, longest first |
 | Archive diagnostics | Dates checked, dates without logs, and request failures |
 
-The dashboard requests one archive day at a time, with delays and retries for temporary errors. A day marked **No archived logs** means the provider returned no daily archive. Other errors are shown separately. Reports reflect the events present in the available archives and use the same notice-matching rules as the extension.
+Report dates and displayed event times use your computer’s time zone. Archive diagnostics show UTC dates. The dashboard requests one archive day at a time, with delays and retries for temporary errors. A day marked **No archived logs** means the provider returned no daily archive. Other errors are shown separately. Reports reflect the events present in the available archives and use the same notice-matching rules as the extension.
 
 ## Data and privacy
 

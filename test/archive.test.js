@@ -1,5 +1,7 @@
 'use strict';
 
+process.env.TZ = 'UTC';
+
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { generateReport, reportSection } = require('../src/archive');
