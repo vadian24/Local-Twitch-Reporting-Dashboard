@@ -9,7 +9,7 @@ const options = { channel: ' @example ', mode: 'week', weekStart: '2026-10-29', 
 const now = new Date(2026, 10, 2, 12);
 const message = (displayName, text) => ({ displayName, text, timestamp: '2026-10-29T12:30:01Z' });
 
-test('preserves extension counts, ordering and export format for a partial week across months', async () => {
+test('counts activity and preserves ordering and export format for a partial week across months', async () => {
   const dates = [];
   const progress = [];
   const responses = [
@@ -43,7 +43,7 @@ test('preserves extension counts, ordering and export format for a partial week 
     .map(day => 'https://logs.zonian.dev/channel/example/2026/' + day + '?jsonBasic=1'));
   assert.equal(report.filename, 'example-week-2026-10-29-to-2026-11-02-partial-report');
   assert.deepEqual(report.data.subscriptions.map(item => [item.user, item.tier]), [['Alice', 'Prime']]);
-  assert.equal(report.data.totalBits, 110);
+  assert.equal(report.data.totalBits, 610);
   assert.equal(report.data.totalGifts, 5);
   assert.equal(report.data.giftAnnouncements, 2);
   assert.deepEqual(report.data.uniqueUsers, [
@@ -131,4 +131,22 @@ test('requests exactly one day and exports a single selected section', async () 
   assert.doesNotMatch(section.text, /SUBSCRIPTIONS/);
   assert.throws(() => reportSection(report, 'txt', 'raids'), /not in the current report/);
   await assert.rejects(generateReport({ ...options, mode: 'day', singleDay: '2026-11-03' }, { now }), /has not started/);
+});
+
+test('counts every Cheer token in CadetCapy’s archived messages', async () => {
+  const messages = [
+    '**CadetCapy:** Cheer1000',
+    'Cheer**CadetCapy:** Cheer500 There you don’t have to round it up.',
+    'Cheer**CadetCapy:** Cheer100 Cheer100 Cheer100 Cheer100 Cheer100 Sorry missed 500 to make my 100k badge.',
+    'Cheer**CadetCapy:** Cheer10000 Cheer10000 Cheer1000 Cheer1000 Cheer1000',
+    'Cheer**CadetCapy:** Cheer1500 Here’s the rest.',
+    'Cheer**CadetCapy:** Cheer8500 Well well well.'
+  ].map(text => message('CadetCapy', text));
+  const report = await generateReport({
+    ...options, mode: 'day', singleDay: '2026-10-29', sections: ['cheers']
+  }, { now, request: async () => Response.json({ messages }) });
+  assert.deepEqual(report.data.cheers, [{ user: 'CadetCapy', amount: 35000 }]);
+  assert.equal(report.data.totalBits, 35000);
+  assert.match(report.txt, /CadetCapy [|] 35000 bits/);
+  assert.match(report.csv, /"CadetCapy","35000"/);
 });

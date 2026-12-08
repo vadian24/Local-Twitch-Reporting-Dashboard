@@ -100,16 +100,16 @@ const TwitchReportCore = (() => {
       return;
     }
 
-    // Retain the original matching behavior: first CheerN token per message.
-    const cheer = text.match(/\bCheer\s*(\d+)\b/i);
-    if (cheer && sender) {
-      const bits = positiveInteger(cheer[1]);
-      if (bits !== null) {
-        const key = keyOf(sender);
-        if (!state.cheerTotals.has(key)) state.cheerTotals.set(key, { user: sender, amount: 0 });
-        state.cheerTotals.get(key).amount += bits;
-      }
+    if (!sender) return;
+    let totalBits = 0;
+    for (const cheer of text.matchAll(/\bCheer\s*(\d+)\b/gi)) {
+      totalBits += positiveInteger(cheer[1]) ?? 0;
     }
+    if (totalBits === 0) return;
+
+    const key = keyOf(sender);
+    if (!state.cheerTotals.has(key)) state.cheerTotals.set(key, { user: sender, amount: 0 });
+    state.cheerTotals.get(key).amount += totalBits;
   }
 
   function finalize(state) {
